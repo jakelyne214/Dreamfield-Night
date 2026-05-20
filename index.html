@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noche Estrellada — Homero Simpson</title>
+  <link rel="stylesheet" href="css/noche.css">
+</head>
+<body>
+
+<canvas id="sky"></canvas>
+
+<!-- ══════════════════════════════════════════════════════════
+     PANEL DE CONTROL
+══════════════════════════════════════════════════════════ -->
+<div id="dbg" style="
+  position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+  background:rgba(5,8,20,.82);color:#ccc;font:12px/1.6 monospace;
+  padding:10px 16px 12px;border-radius:14px;z-index:999;
+  display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;
+  backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.09);
+  max-width:96vw;
+">
+
+  <!-- ── HORA ──────────────────────────────────────────────── -->
+  <span style="color:#8af;font-size:11px">🌙 hora</span>
+
+  <label style="display:flex;align-items:center;gap:5px">
+    vel
+    <input id="spd" type="range" min="1" max="720" value="1" style="width:90px;accent-color:#8af">
+    <span id="spdV" style="width:40px">×1</span>
+  </label>
+
+  <label style="display:flex;align-items:center;gap:5px">
+    hora
+    <input id="hourSl" type="range" min="18" max="30" step=".05" value="21" style="width:110px;accent-color:#fa8">
+    <span id="hourV" style="width:44px">21:00</span>
+  </label>
+
+  <button id="realBtn" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#ddd;padding:2px 9px;border-radius:7px;cursor:pointer;font:11px monospace">
+    hora real
+  </button>
+
+  <span style="color:#888">│</span>
+
+  <!-- ── FASE LUNAR ─────────────────────────────────────────── -->
+  <span style="color:#fa8;font-size:11px">fase</span>
+
+  <select id="phaseSelect" style="background:#111;color:#ccc;border:1px solid #444;border-radius:6px;padding:2px 5px;font:11px monospace">
+    <option value="">real</option>
+    <option value="0">🌑 nueva</option>
+    <option value="0.125">🌒 creciente</option>
+    <option value="0.25">🌓 cuarto creciente</option>
+    <option value="0.375">🌔 gibosa creciente</option>
+    <option value="0.5">🌕 llena</option>
+    <option value="0.625">🌖 gibosa menguante</option>
+    <option value="0.75">🌗 cuarto menguante</option>
+    <option value="0.875">🌘 menguante</option>
+  </select>
+
+  <span style="color:#888">│</span>
+
+  <!-- ── RUTA BEZIER (luna) ─────────────────────────────────── -->
+  <span style="color:#6f9;font-size:11px">ruta</span>
+
+  <label style="display:flex;align-items:center;gap:4px">
+    <input id="showPath" type="checkbox"> ver arco
+  </label>
+
+  <div id="bpControls" style="display:flex;flex-wrap:wrap;gap:5px 14px;align-items:center">
+    <span style="color:#6f9;font-size:10px">ctrl1</span>
+    <label>x <input id="p1x" type="range" min="-0.2" max="1.2" step=".005" value="0.08"  style="width:70px;accent-color:#6f9"><span id="p1xV">0.08</span></label>
+    <label>y <input id="p1y" type="range" min="-1.2" max="1.2" step=".005" value="-0.26" style="width:70px;accent-color:#6f9"><span id="p1yV">-0.26</span></label>
+
+    <span style="color:#888">·</span>
+
+    <span style="color:#6f9;font-size:10px">ctrl2</span>
+    <label>x <input id="p2x" type="range" min="-0.2" max="1.2" step=".005" value="0.92"  style="width:70px;accent-color:#6f9"><span id="p2xV">0.92</span></label>
+    <label>y <input id="p2y" type="range" min="-1.2" max="1.2" step=".005" value="-0.26" style="width:70px;accent-color:#6f9"><span id="p2yV">-0.26</span></label>
+
+    <span style="color:#888">·</span>
+
+    <span style="color:#adf;font-size:10px">inicio 🔵</span>
+    <label>x <input id="p0x" type="range" min="-0.2" max="1.2" step=".005" value="0.02" style="width:70px;accent-color:#adf"><span id="p0xV">0.02</span></label>
+    <label>y <input id="p0y" type="range" min="-0.2" max="1.2" step=".005" value="0.93" style="width:70px;accent-color:#adf"><span id="p0yV">0.93</span></label>
+
+    <span style="color:#888">·</span>
+
+    <span style="color:#adf;font-size:10px">fin 🔵</span>
+    <label>x <input id="p3x" type="range" min="-0.2" max="1.2" step=".005" value="0.98" style="width:70px;accent-color:#adf"><span id="p3xV">0.98</span></label>
+    <label>y <input id="p3y" type="range" min="-0.2" max="1.2" step=".005" value="0.93" style="width:70px;accent-color:#adf"><span id="p3yV">0.93</span></label>
+  </div>
+
+  <span style="color:#888">│</span>
+
+  <!-- ── ESTRELLAS FUGACES ─────────────────────────────────── -->
+  <span style="color:#ffd;font-size:11px">☄ fugaces</span>
+
+  <label style="display:flex;align-items:center;gap:5px">
+    vel
+    <input id="shooterSpeed" type="range" min="0.2" max="8" step="0.1" value="1" style="width:70px;accent-color:#ffd">
+    <span id="shooterSpeedV">×1.0</span>
+  </label>
+
+  <label style="display:flex;align-items:center;gap:5px">
+    máx
+    <input id="maxShooters" type="range" min="0" max="15" step="1" value="3" style="width:60px;accent-color:#ffd">
+    <span id="maxShootersV">3</span>
+  </label>
+
+  <select id="shooterFreq" style="background:#111;color:#ccc;border:1px solid #444;border-radius:6px;padding:2px 5px;font:11px monospace">
+    <option value="15000">🌠 poco</option>
+    <option value="5000" selected>⭐ normal</option>
+    <option value="1200">💫 frecuente</option>
+    <option value="350">🌧 lluvia</option>
+  </select>
+
+  <span style="color:#888">│</span>
+
+  <!-- ── CIELO / NUBES ─────────────────────────────────────── -->
+  <span style="color:#acf;font-size:11px">cielo</span>
+
+  <button id="autoToggleBtn"
+    style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#ccc;padding:2px 9px;border-radius:7px;cursor:pointer;font:11px monospace"
+    title="Alternar entre modo manual y clima real automático">
+    🔒 manual
+  </button>
+
+  <select id="cloudMode" style="background:#111;color:#ccc;border:1px solid #444;border-radius:6px;padding:2px 5px;font:11px monospace">
+    <option value="clear">🌙 despejado</option>
+    <option value="few">⛅ pocas nubes</option>
+    <option value="normal" selected>🌤 normal</option>
+    <option value="soft">🌥 suave</option>
+    <option value="heavy">☁ muy nublado</option>
+  </select>
+
+  <span id="weatherStatus"
+    style="font-size:10px;color:#8cf;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+    title="">
+  </span>
+
+  <span style="color:#888">│</span>
+
+  <span style="color:#acf;font-size:11px">nubes</span>
+
+  <button id="cloudToggle"
+    style="background:rgba(170,204,255,.12);border:1px solid rgba(170,204,255,.35);color:#acf;padding:2px 9px;border-radius:7px;cursor:pointer;font:11px monospace"
+    title="Activar / desactivar nubes">
+    ☁ nubes
+  </button>
+
+  <label style="display:flex;align-items:center;gap:5px">
+    vel
+    <input id="cloudSpeed" type="range" min="0.2" max="5" step="0.1" value="1" style="width:70px;accent-color:#acf">
+    <span id="cloudSpeedV">×1.0</span>
+  </label>
+
+  <label style="display:flex;align-items:center;gap:5px">
+    freq
+    <input id="cloudFreq" type="range" min="3000" max="60000" step="1000" value="12000" style="width:80px;accent-color:#acf">
+    <span id="cloudFreqV">12s</span>
+  </label>
+
+  <button id="cloudNow" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#ddd;padding:2px 9px;border-radius:7px;cursor:pointer;font:11px monospace">
+    + nube
+  </button>
+
+</div>
+
+<script src="js/noche.js"></script>
+</body>
+</html>

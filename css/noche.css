@@ -1,0 +1,67 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000008; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+/* ── Panel de debug ─────────────────────────────────────────── */
+#dbg {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(5,8,20,.82);
+  color: #ccc;
+  font: 12px/1.6 monospace;
+  padding: 10px 16px 12px;
+  border-radius: 14px;
+  z-index: 999;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.09);
+  max-width: 96vw;
+}
+
+#bpControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  align-items: center;
+}
+
+.dbg-label { display: flex; align-items: center; gap: 5px; }
+.dbg-label-sm { display: flex; align-items: center; gap: 4px; }
+
+.dbg-sep { color: #888; }
+
+.dbg-hora { color: #8af; font-size: 11px; }
+.dbg-fase { color: #fa8; font-size: 11px; }
+.dbg-ruta { color: #6f9; font-size: 11px; }
+.dbg-nubes { color: #acf; font-size: 11px; }
+
+.dbg-ctrl1 { color: #6f9; font-size: 10px; }
+.dbg-ctrl2 { color: #6f9; font-size: 10px; }
+.dbg-anclaje { color: #adf; font-size: 10px; }
+
+.dbg-val-med { width: 40px; }
+.dbg-val-wide { width: 44px; }
+
+.dbg-btn {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.2);
+  color: #ddd;
+  padding: 2px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  font: 11px monospace;
+}
+
+.dbg-select {
+  background: #111;
+  color: #ccc;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 2px 5px;
+  font: 11px monospace;
+}

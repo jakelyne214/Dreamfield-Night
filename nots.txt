@@ -1,0 +1,20 @@
+en este proyecto de un fondo de pantalla intente crear la 
+luna con codigo pero no sale podria arreglarlo por mi agregando
+ las faces de la luna en imagenes que son png y que tenga pcoso 
+ brillos en ellos pero en las faces de casi llena intensifica el
+  brillo alrededor de ellos y 
+la luna llena se intenifica el brillo al rededor 
+de ellos para ser mas iperralizaste y agreagr la 
+imagen de homero agragr en el html porque la version 
+que esat ahi es una version web
+
+
+
+una pregunta rapida sobre las
+ nubes que no salen bien que es mejor
+  hacerlo a puro codigo o hacerlo como las
+   lunas usar un png pero la pregunta es solo
+    hay nubes blancas en png se le puede poner un 
+    color osscuro como es de noche y pasan en la pantalla o aparecen
+     de forma aleatoria de diferentes formas usar una sola nube o 
+     usar varios pngs
