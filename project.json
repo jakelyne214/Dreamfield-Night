@@ -1,0 +1,164 @@
+{
+  "contentrating": "Everyone",
+  "description": "Noche estrellada animada con luna real, estrellas fugaces y nubes dinámicas según el clima de tu ciudad.",
+  "file": "index.html",
+  "preview": "preview.jpg",
+  "tags": ["Animated", "Atmospheric", "Night", "Anime"],
+  "title": "Noche Estrellada",
+  "type": "web",
+  "visibility": "public",
+  "workshopid": "",
+  "general": {
+    "properties": {
+
+      "schemecolor": {
+        "order": 0,
+        "text": "ui_browse_properties_scheme_color",
+        "type": "color",
+        "value": "0.043 0.071 0.196"
+      },
+
+      "sec_tiempo": {
+        "order": 10,
+        "text": "━━━  TIEMPO  ━━━",
+        "type": "text"
+      },
+      "sim_speed": {
+        "order": 11,
+        "text": "Velocidad del tiempo",
+        "type": "slider",
+        "min": 1,
+        "max": 720,
+        "precision": 0,
+        "step": 1,
+        "value": 1
+      },
+      "sim_hour": {
+        "order": 12,
+        "text": "Hora de inicio (0 = medianoche, 21 = 9pm)",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "precision": 1,
+        "step": 0.25,
+        "value": 21
+      },
+
+      "sec_luna": {
+        "order": 20,
+        "text": "━━━  LUNA  ━━━",
+        "type": "text"
+      },
+      "moon_phase": {
+        "order": 21,
+        "text": "Fase lunar",
+        "type": "combo",
+        "value": "real",
+        "options": [
+          { "label": "Real (automática)",     "value": "real"  },
+          { "label": "🌑 Luna nueva",          "value": "0"     },
+          { "label": "🌒 Creciente fina",      "value": "0.125" },
+          { "label": "🌓 Cuarto creciente",    "value": "0.25"  },
+          { "label": "🌔 Gibosa creciente",    "value": "0.375" },
+          { "label": "🌕 Luna llena",          "value": "0.5"   },
+          { "label": "🌖 Gibosa menguante",    "value": "0.625" },
+          { "label": "🌗 Cuarto menguante",    "value": "0.75"  },
+          { "label": "🌘 Menguante",           "value": "0.875" }
+        ]
+      },
+
+      "sec_fugaces": {
+        "order": 30,
+        "text": "━━━  ESTRELLAS FUGACES  ━━━",
+        "type": "text"
+      },
+      "shooter_max": {
+        "order": 31,
+        "text": "Cantidad máxima simultánea",
+        "type": "slider",
+        "min": 0,
+        "max": 15,
+        "precision": 0,
+        "step": 1,
+        "value": 3
+      },
+      "shooter_freq": {
+        "order": 32,
+        "text": "Frecuencia de aparición",
+        "type": "combo",
+        "value": "5000",
+        "options": [
+          { "label": "Pocas  (1 cada ~15 s)",       "value": "15000" },
+          { "label": "Normal (1 cada  ~5 s)",        "value": "5000"  },
+          { "label": "Frecuentes (1 cada ~1 s)",     "value": "1200"  },
+          { "label": "Lluvia de meteoros",           "value": "350"   }
+        ]
+      },
+      "shooter_speed": {
+        "order": 33,
+        "text": "Velocidad de las fugaces",
+        "type": "slider",
+        "min": 0.2,
+        "max": 8,
+        "precision": 1,
+        "step": 0.1,
+        "value": 1
+      },
+
+      "sec_cielo": {
+        "order": 40,
+        "text": "━━━  CIELO Y NUBES  ━━━",
+        "type": "text"
+      },
+      "weather_auto": {
+        "order": 41,
+        "text": "Clima automático según tu ubicación (GPS)",
+        "type": "checkbox",
+        "value": false
+      },
+      "sky_mode": {
+        "order": 42,
+        "text": "Modo de cielo",
+        "type": "combo",
+        "value": "normal",
+        "condition": "weather_auto.value == false",
+        "options": [
+          { "label": "🌙 Despejado (sin nubes)", "value": "clear"  },
+          { "label": "⛅ Pocas nubes",           "value": "few"    },
+          { "label": "🌤 Normal",                "value": "normal" },
+          { "label": "🌥 Suave (con neblina)",   "value": "soft"   },
+          { "label": "☁  Muy nublado",           "value": "heavy"  }
+        ]
+      },
+      "clouds_visible": {
+        "order": 43,
+        "text": "Mostrar nubes",
+        "type": "checkbox",
+        "value": true
+      },
+      "cloud_speed": {
+        "order": 44,
+        "text": "Velocidad de las nubes",
+        "type": "slider",
+        "min": 0.2,
+        "max": 5,
+        "precision": 1,
+        "step": 0.1,
+        "value": 1,
+        "condition": "clouds_visible.value == true"
+      },
+      "cloud_freq": {
+        "order": 45,
+        "text": "Frecuencia de nubes (segundos entre apariciones)",
+        "type": "slider",
+        "min": 3,
+        "max": 60,
+        "precision": 0,
+        "step": 1,
+        "value": 12,
+        "condition": "clouds_visible.value == true"
+      }
+
+    }
+  }
+}

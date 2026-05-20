@@ -857,3 +857,51 @@ function setWeatherAuto(auto) {
 }
 
 document.getElementById('autoToggleBtn').onclick = () => setWeatherAuto(!weatherAuto);
+
+/* ═══════════════════════════════════════════════════════════════
+   WALLPAPER ENGINE — propiedades de usuario
+═══════════════════════════════════════════════════════════════ */
+window.wallpaperPropertyListener = {
+  applyUserProperties(props) {
+
+    // Tiempo
+    if (props.sim_speed  !== undefined) { simSpeed = props.sim_speed.value; }
+    if (props.sim_hour   !== undefined) { simHour = props.sim_hour.value; simLastReal = null; }
+
+    // Luna
+    if (props.moon_phase !== undefined) {
+      const v = props.moon_phase.value;
+      phaseOverride = (v === 'real') ? null : parseFloat(v);
+    }
+
+    // Estrellas fugaces
+    if (props.shooter_max   !== undefined) { maxShooters     = Math.round(props.shooter_max.value); }
+    if (props.shooter_freq  !== undefined) { shooterFreqMs   = parseInt(props.shooter_freq.value, 10); }
+    if (props.shooter_speed !== undefined) { shooterSpeedMult = props.shooter_speed.value; }
+
+    // Cielo / nubes
+    if (props.weather_auto  !== undefined) { setWeatherAuto(props.weather_auto.value); }
+    if (props.sky_mode      !== undefined && !weatherAuto) { applyCloudMode(props.sky_mode.value); }
+    if (props.cloud_speed   !== undefined) { cloudSpeedMult = props.cloud_speed.value; }
+    if (props.cloud_freq    !== undefined) { cloudFreqMs    = props.cloud_freq.value * 1000; }
+    if (props.clouds_visible !== undefined) {
+      const v = props.clouds_visible.value;
+      if (v !== cloudsVisible) {
+        cloudsVisible = v;
+        if (cloudsVisible) {
+          nextCloud = 0;
+          const active = clouds.filter(c => !c.done).length;
+          for (let i = active; i < 2; i++) spawnCloud();
+        }
+      }
+    }
+  }
+};
+
+/* ── Tecla D: mostrar/ocultar panel de debug (herramienta dev) ── */
+document.addEventListener('keydown', e => {
+  if (e.key === 'd' || e.key === 'D') {
+    const dbg = document.getElementById('dbg');
+    dbg.style.display = dbg.style.display === 'none' ? 'flex' : 'none';
+  }
+});
