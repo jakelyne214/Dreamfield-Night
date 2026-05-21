@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Noche Estrellada — Homero Simpson</title>
+  <title>Dreamfield Night</title>
   <link rel="stylesheet" href="css/noche.css">
 </head>
 <body>
@@ -59,6 +59,30 @@
     <option value="0.875">🌘 menguante</option>
   </select>
 
+  <button id="moonToggle"
+    style="background:rgba(255,180,100,.12);border:1px solid rgba(255,180,100,.35);color:#fa8;padding:2px 9px;border-radius:7px;cursor:pointer;font:11px monospace"
+    title="Activar / desactivar luna">
+    🌙 luna
+  </button>
+
+  <button id="moonTimeAutoBtn"
+    style="background:rgba(100,180,255,.15);border:1px solid rgba(100,180,255,.45);color:#8cf;padding:2px 9px;border-radius:7px;cursor:pointer;font:11px monospace"
+    title="Horario automático (18:00–06:00) o manual">
+    🔒 auto
+  </button>
+
+  <label id="moonRiseLabel" style="display:flex;align-items:center;gap:5px;opacity:0.35">
+    sale
+    <input id="moonRiseHr" type="range" min="0" max="23" step=".25" value="18" disabled style="width:80px;accent-color:#fa8">
+    <span id="moonRiseV">18:00</span>
+  </label>
+
+  <label id="moonSetLabel" style="display:flex;align-items:center;gap:5px;opacity:0.35">
+    oculta
+    <input id="moonSetHr" type="range" min="0" max="23" step=".25" value="6" disabled style="width:80px;accent-color:#fa8">
+    <span id="moonSetV">06:00</span>
+  </label>
+
   <span style="color:#888">│</span>
 
   <!-- ── RUTA BEZIER (luna) ─────────────────────────────────── -->
@@ -96,6 +120,12 @@
 
   <!-- ── ESTRELLAS FUGACES ─────────────────────────────────── -->
   <span style="color:#ffd;font-size:11px">☄ fugaces</span>
+
+  <button id="shootersToggle"
+    style="background:rgba(255,255,200,.12);border:1px solid rgba(255,255,200,.35);color:#ffd;padding:2px 9px;border-radius:7px;cursor:pointer;font:11px monospace"
+    title="Activar / desactivar estrellas fugaces">
+    ☄ fugaces
+  </button>
 
   <label style="display:flex;align-items:center;gap:5px">
     vel

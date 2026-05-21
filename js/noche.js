@@ -42,12 +42,15 @@ let BP = {
   p3x:0.98, p3y:0.93
 };
 
+/* Hora de salida y ocaso de la luna (por defecto: 18:00 → 06:00) */
+let moonTimeAuto = true, moonRiseHour = 18, moonSetHour = 6;
+
 function getMoonPos() {
   const h = getSimHour();
-  let t;
-  if      (h >= 18) t = (h - 18) / 12;
-  else if (h <   6) t = (h +  6) / 12;
-  else              return null;
+  const dur = ((moonSetHour + 24 - moonRiseHour) % 24) || 24;
+  const sinceRise = ((h - moonRiseHour + 24) % 24);
+  if (sinceRise >= dur) return null;
+  const t = sinceRise / dur;
   const u  = 1 - t;
   const x  = u*u*u*(BP.p0x*W) + 3*u*u*t*(BP.p1x*W) + 3*u*t*t*(BP.p2x*W) + t*t*t*(BP.p3x*W);
   const y  = u*u*u*(BP.p0y*H) + 3*u*u*t*(BP.p1y*H) + 3*u*t*t*(BP.p2y*H) + t*t*t*(BP.p3y*H);
@@ -86,6 +89,7 @@ const pngCloudImgs = PNG_CLOUD_SRCS.map(src => {
 
 /* ── Override de fase para debug ────────────────────────────── */
 let phaseOverride = null;
+let moonVisible = true;
 
 function getMoonImgIndex(p) {
   if (p < 0.03 || p > 0.97) return 0;
@@ -100,6 +104,7 @@ function getMoonImgIndex(p) {
 }
 
 function drawMoon() {
+  if (!moonVisible) return;
   const pos = getMoonPos();
   if (!pos) return;
   const { x: mx, y: my } = pos;
@@ -163,9 +168,9 @@ let showPath = false;
 function drawMoonPath() {
   if (!showPath) return;
   ctx.save();
-  ctx.setLineDash([6,5]);
-  ctx.strokeStyle = 'rgba(255,120,60,.55)';
-  ctx.lineWidth = 1.5;
+  ctx.setLineDash([8,5]);
+  ctx.strokeStyle = 'rgba(255,140,60,.85)';
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
   for (let i=0;i<=80;i++) {
     const t=i/80, u=1-t;
@@ -306,7 +311,7 @@ function drawStars() {
    ESTRELLAS FUGACES
 ═══════════════════════════════════════════════════════════════ */
 let shooters = [], nextShoot = 0;
-let shooterFreqMs = 5000, shooterSpeedMult = 1, maxShooters = 3;
+let shooterFreqMs = 5000, shooterSpeedMult = 1, maxShooters = 3, shootersVisible = true;
 
 function spawnShooter() {
   const angle = (15 + Math.random()*35)*Math.PI/180;
@@ -585,11 +590,11 @@ function loop(t) {
   drawMoonPath();
   drawStars();
   drawCloudFog();
-  if (t > nextShoot && shooters.length < maxShooters) {
+  if (shootersVisible && t > nextShoot && shooters.length < maxShooters) {
     spawnShooter();
     nextShoot = t + shooterFreqMs * 0.5 + Math.random() * shooterFreqMs;
   }
-  drawShooters();
+  if (shootersVisible || shooters.length > 0) drawShooters();
   if (t > nextCloud) {
     spawnCloud();
     const fm = CLOUD_MODES[cloudMode].freqMult;
@@ -682,6 +687,47 @@ setInterval(()=>{
 document.getElementById('phaseSelect').onchange = e => {
   phaseOverride = e.target.value === '' ? null : +e.target.value;
 };
+function setMoonTimeAuto(auto) {
+  moonTimeAuto = auto;
+  const btn       = document.getElementById('moonTimeAutoBtn');
+  const riseEl    = document.getElementById('moonRiseHr');
+  const setEl     = document.getElementById('moonSetHr');
+  const riseLabel = document.getElementById('moonRiseLabel');
+  const setLabel  = document.getElementById('moonSetLabel');
+  if (auto) {
+    btn.textContent   = '🔒 auto';
+    btn.style.color   = '#8cf';
+    btn.style.borderColor = 'rgba(100,180,255,.45)';
+    btn.style.background  = 'rgba(100,180,255,.15)';
+    moonRiseHour = 18; moonSetHour = 6;
+    if (riseLabel) riseLabel.style.opacity = '0.35';
+    if (setLabel)  setLabel.style.opacity  = '0.35';
+    if (riseEl) riseEl.disabled = true;
+    if (setEl)  setEl.disabled  = true;
+  } else {
+    btn.textContent   = '✏ manual';
+    btn.style.color   = '#fa8';
+    btn.style.borderColor = 'rgba(255,180,100,.45)';
+    btn.style.background  = 'rgba(255,180,100,.10)';
+    if (riseLabel) riseLabel.style.opacity = '1';
+    if (setLabel)  setLabel.style.opacity  = '1';
+    if (riseEl) riseEl.disabled = false;
+    if (setEl)  setEl.disabled  = false;
+  }
+}
+document.getElementById('moonTimeAutoBtn').onclick = () => setMoonTimeAuto(!moonTimeAuto);
+setMoonTimeAuto(true);
+
+document.getElementById('moonRiseHr').oninput = e => {
+  if (moonTimeAuto) return;
+  moonRiseHour = +e.target.value;
+  document.getElementById('moonRiseV').textContent = fmt(moonRiseHour);
+};
+document.getElementById('moonSetHr').oninput = e => {
+  if (moonTimeAuto) return;
+  moonSetHour = +e.target.value;
+  document.getElementById('moonSetV').textContent = fmt(moonSetHour);
+};
 
 document.getElementById('showPath').onchange = e => { showPath = e.target.checked; };
 [
@@ -722,6 +768,41 @@ document.getElementById('cloudSpeed').oninput = e => {
   document.getElementById('cloudSpeedV').textContent = '×'+cloudSpeedMult.toFixed(1);
 };
 document.getElementById('cloudNow').onclick = () => { spawnCloud(); };
+
+// Toggle luna on/off
+document.getElementById('moonToggle').onclick = () => {
+  moonVisible = !moonVisible;
+  const btn = document.getElementById('moonToggle');
+  if (moonVisible) {
+    btn.textContent = '🌙 luna';
+    btn.style.color = '#fa8';
+    btn.style.opacity = '1';
+    btn.style.borderColor = 'rgba(255,180,100,.35)';
+  } else {
+    btn.textContent = '🌙 off';
+    btn.style.color = '#555';
+    btn.style.opacity = '0.6';
+    btn.style.borderColor = 'rgba(255,255,255,.12)';
+  }
+};
+
+// Toggle estrellas fugaces on/off
+document.getElementById('shootersToggle').onclick = () => {
+  shootersVisible = !shootersVisible;
+  const btn = document.getElementById('shootersToggle');
+  if (shootersVisible) {
+    btn.textContent = '☄ fugaces';
+    btn.style.color = '#ffd';
+    btn.style.opacity = '1';
+    btn.style.borderColor = 'rgba(255,255,200,.35)';
+  } else {
+    btn.textContent = '☄ off';
+    btn.style.color = '#555';
+    btn.style.opacity = '0.6';
+    btn.style.borderColor = 'rgba(255,255,255,.12)';
+    shooters = [];
+  }
+};
 
 // Toggle nubes on/off
 document.getElementById('cloudToggle').onclick = () => {
@@ -873,11 +954,35 @@ window.wallpaperPropertyListener = {
       const v = props.moon_phase.value;
       phaseOverride = (v === 'real') ? null : parseFloat(v);
     }
+    if (props.moon_visible   !== undefined) { moonVisible  = props.moon_visible.value; }
+    if (props.moon_time_auto !== undefined) {
+      moonTimeAuto = props.moon_time_auto.value;
+      if (moonTimeAuto) { moonRiseHour = 18; moonSetHour = 6; }
+      const autoBtn = document.getElementById('moonTimeAutoBtn');
+      if (autoBtn) setMoonTimeAuto(moonTimeAuto);
+    }
+    if (props.moon_rise !== undefined && !moonTimeAuto) { moonRiseHour = props.moon_rise.value; }
+    if (props.moon_set  !== undefined && !moonTimeAuto) { moonSetHour  = props.moon_set.value; }
 
     // Estrellas fugaces
     if (props.shooter_max   !== undefined) { maxShooters     = Math.round(props.shooter_max.value); }
     if (props.shooter_freq  !== undefined) { shooterFreqMs   = parseInt(props.shooter_freq.value, 10); }
     if (props.shooter_speed !== undefined) { shooterSpeedMult = props.shooter_speed.value; }
+    if (props.shooters_visible !== undefined) {
+      shootersVisible = props.shooters_visible.value;
+      if (!shootersVisible) shooters = [];
+    }
+
+    // Ruta Bezier (luna) — sliders usan offset +0.2 o +1.2 para evitar min negativo en WE
+    if (props.show_path !== undefined) { showPath = props.show_path.value; }
+    if (props.bp_p0x   !== undefined) { BP.p0x = props.bp_p0x.value - 0.2; }
+    if (props.bp_p0y   !== undefined) { BP.p0y = props.bp_p0y.value - 0.2; }
+    if (props.bp_p1x   !== undefined) { BP.p1x = props.bp_p1x.value - 0.2; }
+    if (props.bp_p1y   !== undefined) { BP.p1y = props.bp_p1y.value - 1.2; }
+    if (props.bp_p2x   !== undefined) { BP.p2x = props.bp_p2x.value - 0.2; }
+    if (props.bp_p2y   !== undefined) { BP.p2y = props.bp_p2y.value - 1.2; }
+    if (props.bp_p3x   !== undefined) { BP.p3x = props.bp_p3x.value - 0.2; }
+    if (props.bp_p3y   !== undefined) { BP.p3y = props.bp_p3y.value - 0.2; }
 
     // Cielo / nubes
     if (props.weather_auto  !== undefined) { setWeatherAuto(props.weather_auto.value); }

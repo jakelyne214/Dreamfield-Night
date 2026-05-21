@@ -33,15 +33,22 @@
         "step": 1,
         "value": 1
       },
-      "sim_hour": {
+      "use_real_time": {
         "order": 12,
+        "text": "Usar hora real del sistema",
+        "type": "checkbox",
+        "value": false
+      },
+      "sim_hour": {
+        "order": 13,
         "text": "Hora de inicio (0 = medianoche, 21 = 9pm)",
         "type": "slider",
         "min": 0,
         "max": 24,
         "precision": 1,
         "step": 0.25,
-        "value": 21
+        "value": 21,
+        "condition": "use_real_time.value == false"
       },
 
       "sec_luna": {
@@ -65,6 +72,40 @@
           { "label": "🌗 Cuarto menguante",    "value": "0.75"  },
           { "label": "🌘 Menguante",           "value": "0.875" }
         ]
+      },
+      "moon_visible": {
+        "order": 22,
+        "text": "Mostrar luna",
+        "type": "checkbox",
+        "value": true
+      },
+      "moon_time_auto": {
+        "order": 23,
+        "text": "Horario automático (sale 18:00 · oculta 06:00)",
+        "type": "checkbox",
+        "value": true
+      },
+      "moon_rise": {
+        "order": 24,
+        "text": "Hora de salida de la luna",
+        "type": "slider",
+        "min": 0,
+        "max": 23,
+        "precision": 2,
+        "step": 0.25,
+        "value": 18,
+        "condition": "moon_time_auto.value == false"
+      },
+      "moon_set": {
+        "order": 25,
+        "text": "Hora de ocaso de la luna",
+        "type": "slider",
+        "min": 0,
+        "max": 23,
+        "precision": 2,
+        "step": 0.25,
+        "value": 6,
+        "condition": "moon_time_auto.value == false"
       },
 
       "sec_fugaces": {
@@ -103,6 +144,12 @@
         "precision": 1,
         "step": 0.1,
         "value": 1
+      },
+      "shooters_visible": {
+        "order": 34,
+        "text": "Mostrar estrellas fugaces",
+        "type": "checkbox",
+        "value": true
       },
 
       "sec_cielo": {
@@ -157,6 +204,106 @@
         "step": 1,
         "value": 12,
         "condition": "clouds_visible.value == true"
+      },
+
+      "sec_ruta": {
+        "order": 50,
+        "text": "━━━  RUTA LUNAR (BEZIER)  ━━━",
+        "type": "text"
+      },
+      "show_path": {
+        "order": 51,
+        "text": "Mostrar arco de trayectoria",
+        "type": "checkbox",
+        "value": false
+      },
+      "bp_p0x": {
+        "order": 52,
+        "text": "Inicio X (punto de salida)",
+        "type": "slider",
+        "min": 0,
+        "max": 1.4,
+        "precision": 2,
+        "step": 0.01,
+        "value": 0.22,
+        "condition": "show_path.value == true"
+      },
+      "bp_p0y": {
+        "order": 53,
+        "text": "Inicio Y (punto de salida)",
+        "type": "slider",
+        "min": 0,
+        "max": 1.4,
+        "precision": 2,
+        "step": 0.01,
+        "value": 1.13,
+        "condition": "show_path.value == true"
+      },
+      "bp_p3x": {
+        "order": 54,
+        "text": "Fin X (punto de llegada)",
+        "type": "slider",
+        "min": 0,
+        "max": 1.4,
+        "precision": 2,
+        "step": 0.01,
+        "value": 1.18,
+        "condition": "show_path.value == true"
+      },
+      "bp_p3y": {
+        "order": 55,
+        "text": "Fin Y (punto de llegada)",
+        "type": "slider",
+        "min": 0,
+        "max": 1.4,
+        "precision": 2,
+        "step": 0.01,
+        "value": 1.13,
+        "condition": "show_path.value == true"
+      },
+      "bp_p1x": {
+        "order": 56,
+        "text": "Control 1 X (curvatura izquierda)",
+        "type": "slider",
+        "min": 0,
+        "max": 1.4,
+        "precision": 2,
+        "step": 0.01,
+        "value": 0.28,
+        "condition": "show_path.value == true"
+      },
+      "bp_p1y": {
+        "order": 57,
+        "text": "Control 1 Y (altura izquierda)",
+        "type": "slider",
+        "min": 0,
+        "max": 2.4,
+        "precision": 2,
+        "step": 0.01,
+        "value": 0.94,
+        "condition": "show_path.value == true"
+      },
+      "bp_p2x": {
+        "order": 58,
+        "text": "Control 2 X (curvatura derecha)",
+        "type": "slider",
+        "min": 0,
+        "max": 1.4,
+        "precision": 2,
+        "step": 0.01,
+        "value": 1.12,
+        "condition": "show_path.value == true"
+      },
+      "bp_p2y": {
+        "order": 59,
+        "text": "Control 2 Y (altura derecha)",
+        "type": "slider",
+        "min": 0,
+        "max": 2.4,
+        "precision": 2,
+        "step": 0.01,
+        "value": 0.94,
+        "condition": "show_path.value == true"
       }
 
     }
